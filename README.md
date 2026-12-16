@@ -6,9 +6,9 @@ preparar notificaciones por correo electrónico y Twilio.
 
 ## Estado del proyecto
 
-La implementación principal se encuentra en `EPTCD.ipynb`. El archivo
-`EPTCD.py` contiene una versión de arranque incompleta y todavía no es el
-equivalente ejecutable del cuaderno.
+La implementación principal se encuentra en `EPTCD.ipynb`. El cuaderno es el
+punto de entrada recomendado; los scripts independientes todavía no se
+consideran una alternativa completa.
 
 ## Tecnologías utilizadas
 
@@ -24,9 +24,25 @@ equivalente ejecutable del cuaderno.
 | Twilio | Integración prevista para SMS o WhatsApp |
 | Gmail SMTP | Envío de reportes por correo |
 
+## Motivo de las decisiones y cambios
+
+- Se mantiene el cuaderno como punto de entrada porque permite ejecutar el
+  flujo paso a paso y revisar las respuestas de la API antes de continuar.
+- Los datos del pronóstico se organizan en un `DataFrame` para que sea más
+  sencillo leerlos y analizarlos que en la respuesta JSON original.
+- Las credenciales se externalizan para que cada persona use las suyas y no
+  queden expuestas en el cuaderno ni en el repositorio. Las credenciales
+  antiguas que aún estén guardadas en archivos deben eliminarse y rotarse.
+- Las dependencias se instalan en un entorno virtual y se registran como kernel
+  de Jupyter para que el cuaderno use los paquetes del proyecto, no los del
+  Python del sistema. Esto también evita el error
+  `externally-managed-environment` habitual en Debian y Ubuntu.
+- El correo y Twilio son canales de notificación opcionales; la consulta del
+  pronóstico puede probarse por separado.
+
 ## Requisitos
 
-- Windows 10 u 11
+- Windows 10 u 11, o Linux (Debian/Ubuntu)
 - Python 3.10 o superior
 - Acceso a Internet
 - Cuenta de [WeatherAPI](https://www.weatherapi.com/)
@@ -86,11 +102,40 @@ Nunca publiques claves, tokens o contraseñas en el repositorio.
 > Seguridad: las credenciales antiguas almacenadas en `twilio_conf.py` deben
 > considerarse expuestas y rotarse en WeatherAPI, Twilio y Gmail.
 
+## Instalación en Linux (Debian/Ubuntu)
+
+Abre una terminal en la carpeta raíz del proyecto y crea un entorno virtual.
+No instales las dependencias con el `pip` del sistema: Debian y Ubuntu
+protegen ese Python y pueden mostrar `externally-managed-environment`.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m ipykernel install --user --name eptcd --display-name "Python (eptcd)"
+cp .env.example .env
+```
+
+Si `python3 -m venv .venv` indica que falta `ensurepip`, instala el soporte de
+entornos virtuales y vuelve a crear el entorno:
+
+```bash
+sudo apt update
+sudo apt install python3-full
+```
+
+No uses `--break-system-packages`.
+
+Completa `.env` con tus propias credenciales y abre el notebook. En VS Code,
+selecciona el kernel **Python (eptcd)** para que las celdas usen las
+dependencias instaladas en `.venv`.
+
 ## Ejecución
 
-Inicia Jupyter desde el entorno virtual:
+Con el entorno virtual activado, inicia Jupyter:
 
-```powershell
+```bash
 jupyter notebook
 ```
 
@@ -111,7 +156,6 @@ orden. Cambia la variable `query` para consultar otra ciudad.
 | Archivo | Descripción |
 |---|---|
 | `EPTCD.ipynb` | Cuaderno principal |
-| `EPTCD.py` | Borrador de implementación en script |
 | `twilio_conf.py` | Lectura segura de variables de entorno |
 | `twilio_conf-Template.py` | Plantilla de configuración |
 | `requirements.txt` | Dependencias instalables |
